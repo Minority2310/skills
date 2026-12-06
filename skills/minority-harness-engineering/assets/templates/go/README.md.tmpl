@@ -1,0 +1,17 @@
+# {{project_name}}
+
+由 minority-harness-engineering 生成，仅使用 Go 标准库。
+
+## 快速开始
+
+```bash
+make setup
+make check
+make dev
+```
+
+服务默认监听 `http://localhost:8080`，健康检查为 `/healthz`。
+
+## 检查
+
+`make check` 依次执行 gofmt、go vet、编译、竞态测试与密钥扫描。

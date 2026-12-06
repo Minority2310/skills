@@ -1,0 +1,84 @@
+{
+  "name": "minority-harness-engineering",
+  "version": "2.0.0",
+  "entry": "SKILL.md",
+  "requires": {
+    "python": ">=3.9",
+    "commands": ["git", "make"]
+  },
+  "phases": [
+    {
+      "id": "G0",
+      "name": "intake",
+      "gate": "user-confirmation",
+      "reference": "references/01-intake.md",
+      "output": "docs/00-intake.md"
+    },
+    {
+      "id": "G1",
+      "name": "stack",
+      "gate": "user-confirmation",
+      "reference": "references/02-stack-selection.md",
+      "output": "docs/01-stack.md"
+    },
+    {
+      "id": "G2",
+      "name": "architecture-api",
+      "gate": "contract-frozen",
+      "reference": "references/03-architecture-api.md",
+      "output": "docs/02-architecture.md"
+    },
+    {
+      "id": "G3",
+      "name": "deterministic-checks",
+      "gate": "check-green",
+      "reference": "references/04-deterministic-checks.md",
+      "output": "Makefile"
+    },
+    {
+      "id": "G4",
+      "name": "verification",
+      "gate": "matrix-green",
+      "reference": "references/05-verification.md",
+      "output": "docs/04-verification.md"
+    },
+    {
+      "id": "G5",
+      "name": "deployment",
+      "gate": "deploy-and-rollback-rehearsed",
+      "reference": "references/06-deployment.md",
+      "output": "docs/05-deployment.md"
+    }
+  ],
+  "references": [
+    "references/01-intake.md",
+    "references/02-stack-selection.md",
+    "references/03-architecture-api.md",
+    "references/04-deterministic-checks.md",
+    "references/05-verification.md",
+    "references/06-deployment.md",
+    "references/stacks/node-ts.md",
+    "references/stacks/python.md",
+    "references/stacks/go.md",
+    "references/stacks/rust.md",
+    "references/stacks/react.md",
+    "references/stacks/vue.md",
+    "references/stacks/next.md"
+  ],
+  "scripts": {
+    "scaffold": "scripts/scaffold.py",
+    "validate": "scripts/validate_scaffold.py",
+    "portability": "scripts/lint_portability.py",
+    "verify": "scripts/verify_publish.py"
+  },
+  "stacks": [
+    {"id": "node-ts", "scaffold": true},
+    {"id": "python", "scaffold": true},
+    {"id": "go", "scaffold": true},
+    {"id": "rust", "scaffold": true},
+    {"id": "react", "scaffold": true},
+    {"id": "vue", "scaffold": true},
+    {"id": "next", "scaffold": true}
+  ],
+  "templates": "assets/templates"
+}

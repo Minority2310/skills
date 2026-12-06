@@ -1,0 +1,25 @@
+# {{project_name}}
+
+由 minority-harness-engineering 生成，使用 Vite+ 统一开发、构建、测试与静态检查。
+
+## 快速开始
+
+```bash
+make setup
+make check
+make dev
+```
+
+开发地址为 `http://localhost:5173`。生产构建产物在 `dist/`。
+
+## 检查
+
+`make check` 依次执行格式、lint、类型、测试、构建与密钥扫描。
+
+## 结构
+
+```text
+src/App.tsx       页面入口
+vite.config.ts    Vite+ 配置（构建、lint、测试）
+nginx.conf        生产静态服务与 SPA fallback
+```

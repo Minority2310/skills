@@ -1,0 +1,13 @@
+# 示例：启用前填写环境、凭据与部署命令。默认不自动运行。
+name: deploy
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "替换为构建镜像、推送与部署命令"
