@@ -41,7 +41,7 @@ ABSOLUTE_PATH_PATTERNS = (
     re.compile(r"(^|[^A-Za-z])/(Users|home)/"),
     re.compile(r"[A-Za-z]:\\(?![ntr])"),
 )
-VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
+VERSION_RE = re.compile(r"^\d+\.\d+(\.\d+)?$")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 

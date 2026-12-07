@@ -36,7 +36,8 @@ class ScaffoldTest(unittest.TestCase):
                 (target / ".harness" / "scaffold.json").read_text(encoding="utf-8")
             )
             self.assertEqual(metadata["generated_by"], "minority-harness-engineering")
-            self.assertEqual(metadata["version"], "2.0.0")
+            manifest = json.loads((SKILL / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(metadata["version"], manifest["version"])
             for path in target.rglob("*"):
                 if path.is_file():
                     text = path.read_text(encoding="utf-8")

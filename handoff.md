@@ -1,5 +1,16 @@
 # Handoff
 
+## 本次更新：版本统一为 1.0
+
+- `manifest.json`、`.claude-plugin/plugin.json`、示例 `scaffold.json` 的版本统一改为 `1.0`。
+- `scaffold.py` 不再硬编码版本，生成项目时从技能 `manifest.json` 读取版本写入
+  `.harness/scaffold.json`，测试改为与 manifest 对比，消除双真相源。
+- `verify_repo.py` 的版本格式放宽为两段或三段（`1.0` / `1.0.0` 均合法）。
+- 本地旧 tag `v2.0.0` 已删除（从未推送），新 tag `v1.0` 打在版本变更提交上并随 `main` 推送。
+- `make check` 全绿（发布校验 1 skill，仓库 9 测试 + 技能 40 测试）。
+
+---
+
 ## 本次更新：改造为个人多技能仓库
 
 仓库已由单技能仓库改造为个人多技能仓库，GitHub 仓库同步改名：
@@ -51,7 +62,7 @@
 参考 `mattpocock/skills` 的做法，把本仓库升级为可被通用智能体调用的技能远程仓库：
 
 - 新增 `.claude-plugin/marketplace.json`（市场名 `minority`）与 `.claude-plugin/plugin.json`
-  （插件名 `minority-harness-engineering`，版本与技能 `manifest.json` 同步为 2.0.0）。
+  （插件名 `minority-harness-engineering`，版本与技能 `manifest.json` 保持同步，现为 1.0）。
   Claude Code、Codex、GitHub Copilot 共用这份清单。
 - `verify_publish.py` 新增 `check_plugin_manifests`：校验插件名、版本一致性、技能路径、
   市场 source 可达性；配套新增 2 个负向测试（版本漂移、source 不可达），共 47 个测试。
@@ -72,7 +83,7 @@
 ### 发布注意
 
 - `.claude-plugin/` 已随本次多技能改造提交推送，插件通道可远程使用。
-- tag `v2.0.0` 仍只在本地，远端无 tag。
+- 版本统一为 1.0 后，tag `v1.0` 已随 `main` 推送到远端（旧本地 tag `v2.0.0` 已删除）。
 - 升版本需同步 `manifest.json` 与 `.claude-plugin/plugin.json`，`make check` 会拦截漂移。
 - `npx skills` 与插件市场二选一，同时装会得到两份技能。
 - skills.sh 徽章/索引是提交到其站点后的可选展示，不影响安装。
@@ -103,7 +114,7 @@
 - `npx skills update`：本地源未发现可更新项，锁文件不变。
 - `npx skills remove`：技能目录被移除，CLI 保留空的 `skills-lock.json` 与 `.agents/skills/` 目录。
 - 冷启动：独立模型仅读取 `SKILL.md`，正确复述六阶段与三道硬门禁，并拒绝跳过契约冻结。
-- Git：本地已提交并打标签 `v2.0.0`。
+- Git：本地已提交并打标签（初版为 `v2.0.0`，后统一为 `v1.0`）。
 
 ## 使用方式
 

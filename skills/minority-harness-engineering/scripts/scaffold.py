@@ -12,6 +12,7 @@ from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = SKILL_ROOT / "assets" / "templates"
+MANIFEST = SKILL_ROOT / "manifest.json"
 SUPPORTED = ("node-ts", "python", "go", "rust", "react", "vue", "next")
 BASES = {
     "node-ts": ("js-shared",),
@@ -175,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
 
     metadata = {
         "generated_by": "minority-harness-engineering",
-        "version": "2.0.0",
+        "version": json.loads(MANIFEST.read_text(encoding="utf-8"))["version"],
         "stack": args.stack,
         "project_name": values["project_name"],
         "project_slug": values["project_slug"],
