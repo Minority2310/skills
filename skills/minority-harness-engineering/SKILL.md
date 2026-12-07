@@ -15,10 +15,10 @@ description: Guide a new software project from requirements through stack select
 ## 调用方式
 
 - 项目安装：在目标项目根目录运行
-  `npx skills add Minority2310/harness-engineering@minority-harness-engineering -y`。
+  `npx skills add Minority2310/skills@minority-harness-engineering -y`。
 - 指定或全局安装：追加 `-a` 选择智能体，追加 `-g` 安装到用户目录。
-- 一次性使用：`npx skills use Minority2310/harness-engineering@minority-harness-engineering`。
-- 离线或锁定版本：在本仓库运行 `sh install.sh --project <目标目录> --agents all`。
+- 一次性使用：`npx skills use Minority2310/skills@minority-harness-engineering`。
+- 离线或锁定版本：在本技能目录运行 `sh install.sh --project <目标目录> --agents all`。
 - 更新与移除：`npx skills update`、`npx skills remove minority-harness-engineering`。
 
 ## 开始动作

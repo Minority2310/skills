@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-SCAFFOLD = REPO / "skills" / "minority-harness-engineering" / "scripts" / "scaffold.py"
+SKILL = Path(__file__).resolve().parent.parent
+SCAFFOLD = SKILL / "scripts" / "scaffold.py"
 
 
 def run_scaffold(*args: str) -> subprocess.CompletedProcess[str]:

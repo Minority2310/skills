@@ -68,8 +68,7 @@
   "scripts": {
     "scaffold": "scripts/scaffold.py",
     "validate": "scripts/validate_scaffold.py",
-    "portability": "scripts/lint_portability.py",
-    "verify": "scripts/verify_publish.py"
+    "portability": "scripts/lint_portability.py"
   },
   "stacks": [
     {"id": "node-ts", "scaffold": true},

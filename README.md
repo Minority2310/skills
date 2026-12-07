@@ -1,110 +1,61 @@
-# Harness Engineering
+# Skills
 
-一套与运行环境无关的新项目引导流程，外加可运行的脚手架。
+个人跨智能体技能仓库：每个技能自包含于 `skills/<name>/`，任何具备读文件与执行命令能力的智能体都可以使用。
+
+## 技能索引
+
+| 技能 | 说明 |
+|---|---|
+| [minority-harness-engineering](skills/minority-harness-engineering/README.md) | 新项目引导：六个阶段、五道门禁，附七栈可运行脚手架 |
 
 ## 结构
 
 ```text
-skills/minority-harness-engineering/  技能正文：六个阶段、五道门禁、参考文档、模板
-adapters/                            各智能体的指针文件
-install.sh                           把技能安装到目标项目并写入指针
-tests/                               单元测试
+skills/<name>/       自包含技能包：SKILL.md 入口 + 参考文档 + 脚本 + 自己的测试
+scripts/             仓库级发布校验（遍历所有技能）
+tests/               仓库级测试
+.claude-plugin/      插件市场清单（Claude Code / Codex / Copilot 共用）
 ```
 
 ## 安装
 
-```bash
-npx skills add Minority2310/harness-engineering@minority-harness-engineering -y
-```
-
-只安装到指定智能体：
+三条通道，按智能体选择其一（`npx skills` 与插件市场二选一，同时装会得到两份技能）：
 
 ```bash
-npx skills add Minority2310/harness-engineering@minority-harness-engineering -a codex claude-code cursor -y
+# 任意智能体（skills CLI，手动 npx skills update 更新）
+npx skills add Minority2310/skills@minority-harness-engineering -y
+npx skills add Minority2310/skills@minority-harness-engineering -a codex claude-code cursor -y
+
+# Claude Code 插件（自动更新）
+claude plugin marketplace add Minority2310/skills
+claude plugin install minority-harness-engineering@minority
+
+# Codex 插件（启动时自动更新）
+codex plugin marketplace add Minority2310/skills
+codex plugin add minority-harness-engineering@minority
 ```
 
-其他常用命令：
+其他常用命令：`npx skills use Minority2310/skills@minority-harness-engineering`（一次性）、
+`npx skills update`、`npx skills remove minority-harness-engineering`。
+离线安装脚本随技能包提供，见各技能 README。
 
-```bash
-npx skills use Minority2310/harness-engineering@minority-harness-engineering
-npx skills update
-npx skills remove minority-harness-engineering
-```
+## 新增技能
 
-离线或锁定版本时使用仓库内安装脚本：
-
-```bash
-sh install.sh --project /path/to/project --agents all
-```
-
-通过 `npx skills` 安装后，目标项目会得到 `.agents/skills/minority-harness-engineering/`
-与 `skills-lock.json`；指定 Claude Code 时还会创建 `.claude/skills/minority-harness-engineering` 链接。
-
-通过离线脚本安装后，目标项目会得到：
-
-- `.harness/skills/minority-harness-engineering/`：完整技能包
-- `AGENTS.md` / `GEMINI.md`：追加的引导块
-- `.claude/skills/minority-harness-engineering/SKILL.md`、`.cursor/rules/minority-harness-engineering.mdc`：指针
-
-卸载：
-
-```bash
-sh install.sh --project /path/to/project --uninstall
-```
-
-显式触发：支持 `$` 前缀的环境输入 `$minority-harness-engineering`；支持斜杠命令的环境输入
-`/minority-harness-engineering`；其他智能体用自然语言要求使用该流程即可。
-
-## 生成项目骨架
-
-```bash
-python3 skills/minority-harness-engineering/scripts/scaffold.py \
-  --stack node-ts \
-  --name "My App" \
-  --dir ./my-app
-```
-
-支持 7 个技术栈：
-
-| 栈 | 说明 |
-|---|---|
-| `node-ts` | Node 24 + TypeScript 后端服务 |
-| `python` | Python 3.12 + uv + ruff + mypy + pytest |
-| `go` | Go 1.26 标准库 HTTP 服务 |
-| `rust` | Rust 1.95 + Axum + Tokio |
-| `react` | React 19 + Vite+ 单页应用 |
-| `vue` | Vue 3.5 + Vite+，SFC 由 ESLint 与 vue-tsc 补齐 |
-| `next` | Next.js 16 App Router，Vite+ 负责依赖与静态检查 |
-
-生成后进入目录执行 `make setup && make check`。
-
-## 前端工具链
-
-- React：开发、构建、测试、格式、lint、类型全部走 `vp`。
-- Vue：`vp` 负责开发、构建、测试与格式；SFC 的 lint 与类型由 ESLint、vue-tsc 补齐。
-- Next：`vp` 负责依赖、格式、lint、测试；开发、构建、启动仍由 `next` 负责。
-
-三者对外都只暴露 `make check`。
+1. 创建 `skills/<name>/SKILL.md`，frontmatter 仅 `name` + `description`，`name` 与目录名一致。
+2. 技能包自包含：参考文档、脚本、测试都放在技能目录内，正文不出现平台专有名词与绝对路径。
+3. 把路径加入 `.claude-plugin/plugin.json` 的 `skills` 数组。
+4. 在本 README 的技能索引表中登记。
+5. `make check` 全绿后提交；`scripts/verify_repo.py` 会校验命名、链接、可移植性与插件清单一致性。
 
 ## 验证
 
 ```bash
-make check     # 可移植性 + 发布校验 + 单元测试
-make e2e       # 真实安装依赖，验证正向与三类负向注入
+make check     # 逐技能可移植性 + 仓库发布校验 + 全部单元测试
+make e2e       # harness 七栈骨架正负向验证（需要联网安装依赖）
 ```
 
-## 流程摘要
+## 发布
 
-| 阶段 | 产出 | 门禁 |
-|---|---|---|
-| G0 需求画像 | `docs/00-intake.md` | 用户确认 |
-| G1 技术栈 | `docs/01-stack.md`、ADR | 用户确认 |
-| G2 架构与 API | `docs/02-architecture.md`、`docs/03-api.md` | 契约冻结 |
-| G3 确定性检查 | `make check`、CI | 全绿且能拦截注入错误 |
-| G4 分级验证 | `docs/04-verification.md` | 矩阵全绿 |
-| G5 部署 | `docs/05-deployment.md`、Dockerfile、compose | 部署与回滚演练 |
-
-## 边界
-
-- 仅适用于从零开始的新项目。
-- 不自动创建云资源、不写入真实密钥、不执行远程部署。
+推送 `main` 即发布：`npx skills` 拉取默认分支，插件通道按 `.claude-plugin/plugin.json`
+的 `version` 判断更新。升级插件版本时更新该文件并打 tag；技能自身的版本记录在各自的
+`manifest.json`（如有）。

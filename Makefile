@@ -1,5 +1,5 @@
 PYTHON ?= python3
-SKILL := skills/minority-harness-engineering
+SKILLS := $(wildcard skills/*)
 
 .DEFAULT_GOAL := help
 
@@ -10,17 +10,28 @@ help: ## 列出可用命令
 
 check: lint publish test ## 仓库自检
 
-lint: ## 检查技能包的可移植性
-	$(PYTHON) $(SKILL)/scripts/lint_portability.py
+lint: ## 检查每个技能包的可移植性
+	@for skill in $(SKILLS); do \
+		if [ -f $$skill/scripts/lint_portability.py ]; then \
+			echo "== $$skill =="; \
+			$(PYTHON) $$skill/scripts/lint_portability.py || exit 1; \
+		fi; \
+	done
 
-publish: ## 校验技能包可发布
-	$(PYTHON) $(SKILL)/scripts/verify_publish.py
+publish: ## 校验所有技能可发布
+	$(PYTHON) scripts/verify_repo.py
 
 test: ## 运行单元测试
 	$(PYTHON) -m unittest discover -s tests -v
+	@for skill in $(SKILLS); do \
+		if [ -d $$skill/tests ]; then \
+			echo "== $$skill =="; \
+			$(PYTHON) -m unittest discover -s $$skill/tests -v || exit 1; \
+		fi; \
+	done
 
 e2e: ## 生成七套骨架并做正负向验证（需要联网安装依赖）
-	$(PYTHON) $(SKILL)/scripts/validate_scaffold.py --stack all --setup --keep
+	$(PYTHON) skills/minority-harness-engineering/scripts/validate_scaffold.py --stack all --setup --keep
 
 e2e-offline: ## 复用已安装依赖做验证
-	$(PYTHON) $(SKILL)/scripts/validate_scaffold.py --stack all --keep --reuse
+	$(PYTHON) skills/minority-harness-engineering/scripts/validate_scaffold.py --stack all --keep --reuse

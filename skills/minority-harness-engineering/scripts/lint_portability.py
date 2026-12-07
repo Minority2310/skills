@@ -9,6 +9,7 @@ from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 SELF = Path(__file__).resolve()
+SKIP_DIRS = {"tests", "__pycache__", "node_modules", "dist", "target", ".venv"}
 
 BLOCKLIST = [
     (re.compile(r"\bCodex\b"), "platform name"),
@@ -70,6 +71,8 @@ def main() -> int:
     errors: list[str] = []
     for path in sorted(SKILL_ROOT.rglob("*")):
         if not path.is_file() or path == SELF:
+            continue
+        if any(part in SKIP_DIRS for part in path.relative_to(SKILL_ROOT).parts):
             continue
         if path.suffix not in SCAN_SUFFIXES:
             continue

@@ -1,0 +1,25 @@
+{
+  "name": "minority",
+  "owner": {
+    "name": "Minority2310",
+    "url": "https://github.com/Minority2310"
+  },
+  "metadata": {
+    "description": "跨智能体的新项目引导技能：六个阶段、五道门禁，外加七套可运行脚手架。"
+  },
+  "plugins": [
+    {
+      "name": "minority-harness-engineering",
+      "source": "./",
+      "description": "从零开始的新项目引导流程：需求画像、技术栈、架构与 API、确定性检查、分级验证、部署，附七栈脚手架。",
+      "category": "engineering",
+      "keywords": [
+        "harness",
+        "greenfield",
+        "scaffold",
+        "workflow",
+        "gates"
+      ]
+    }
+  ]
+}

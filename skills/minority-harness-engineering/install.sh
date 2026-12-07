@@ -54,7 +54,7 @@ while [ $# -gt 0 ]; do
 done
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-SOURCE="$SCRIPT_DIR/skills/minority-harness-engineering"
+SOURCE="$SCRIPT_DIR"
 [ -f "$SOURCE/SKILL.md" ] || { echo "找不到技能源: $SOURCE" >&2; exit 2; }
 
 if [ "$AGENTS" != "all" ]; then

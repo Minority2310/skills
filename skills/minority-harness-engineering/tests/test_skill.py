@@ -4,7 +4,7 @@ import re
 import unittest
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parent.parent / "skills" / "minority-harness-engineering" / "SKILL.md"
+SKILL = Path(__file__).resolve().parent.parent / "SKILL.md"
 
 
 class SkillTest(unittest.TestCase):

@@ -7,8 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-SKILL = REPO / "skills" / "minority-harness-engineering"
+SKILL = Path(__file__).resolve().parent.parent
 LINT = SKILL / "scripts" / "lint_portability.py"
 
 

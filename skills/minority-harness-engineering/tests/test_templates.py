@@ -3,13 +3,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-TEMPLATES = (
-    Path(__file__).resolve().parent.parent
-    / "skills"
-    / "minority-harness-engineering"
-    / "assets"
-    / "templates"
-)
+TEMPLATES = Path(__file__).resolve().parent.parent / "assets" / "templates"
 
 
 class TemplateTest(unittest.TestCase):

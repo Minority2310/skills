@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-INSTALL = REPO / "install.sh"
+SKILL = Path(__file__).resolve().parent.parent
+INSTALL = SKILL / "install.sh"
 
 
 def run_install(*args: str) -> subprocess.CompletedProcess[str]:

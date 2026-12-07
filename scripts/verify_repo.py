@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate that the skill package is safe to publish and install."""
+"""Validate that every skill in the repository is safe to publish and install."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ import stat
 import sys
 from pathlib import Path
 
-SKILL_NAME = "minority-harness-engineering"
 SKIP_DIRS = {
     ".git",
     ".agents",
@@ -57,7 +56,14 @@ def iter_files(root: Path) -> list[Path]:
 
 
 def find_skills(root: Path) -> list[Path]:
-    return [path for path in iter_files(root) if path.name == "SKILL.md"]
+    skills_dir = root / "skills"
+    if not skills_dir.is_dir():
+        return []
+    return sorted(
+        path.parent
+        for path in skills_dir.rglob("SKILL.md")
+        if not any(part in SKIP_DIRS for part in path.relative_to(root).parts)
+    )
 
 
 def has_executable_bit(path: Path) -> bool:
@@ -94,7 +100,6 @@ def check_frontmatter(skill_file: Path, expected_name: str, errors: list[str]) -
 def check_manifest(skill_dir: Path, errors: list[str]) -> None:
     manifest_path = skill_dir / "manifest.json"
     if not manifest_path.is_file():
-        errors.append(f"{manifest_path}: missing manifest")
         return
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -154,12 +159,12 @@ def check_text(skill_dir: Path, errors: list[str]) -> None:
                     errors.append(f"{path}: broken link: {target}")
 
 
-def check_executables(root: Path, skill_dir: Path, errors: list[str]) -> None:
+def check_executables(skill_dir: Path, errors: list[str]) -> None:
     scripts_dir = skill_dir / "scripts"
     for script in sorted(scripts_dir.glob("*.py")):
         if not has_executable_bit(script):
             errors.append(f"{script}: missing executable bit")
-    install = root / "install.sh"
+    install = skill_dir / "install.sh"
     if install.is_file() and not has_executable_bit(install):
         errors.append(f"{install}: missing executable bit")
 
@@ -170,29 +175,94 @@ def check_stray_lockfiles(root: Path, errors: list[str]) -> None:
             errors.append(f"{path}: generated lockfile must not be committed")
 
 
+def check_plugin_manifests(root: Path, errors: list[str]) -> None:
+    plugin_dir = root / ".claude-plugin"
+    if not plugin_dir.is_dir():
+        return
+
+    manifests: dict[str, dict] = {}
+    for filename in ("plugin.json", "marketplace.json"):
+        path = plugin_dir / filename
+        if not path.is_file():
+            errors.append(f"{path}: missing plugin manifest")
+            continue
+        try:
+            manifests[filename] = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as error:
+            errors.append(f"{path}: invalid JSON: {error}")
+
+    plugin = manifests.get("plugin.json")
+    marketplace = manifests.get("marketplace.json")
+    if plugin is None or marketplace is None:
+        return
+
+    if not NAME_RE.match(str(plugin.get("name", ""))):
+        errors.append(f"{plugin_dir / 'plugin.json'}: name must use lowercase letters, digits and hyphens")
+    if not VERSION_RE.match(str(plugin.get("version", ""))):
+        errors.append(f"{plugin_dir / 'plugin.json'}: version must be semantic")
+
+    skills = plugin.get("skills")
+    if not isinstance(skills, list) or not skills:
+        errors.append(f"{plugin_dir / 'plugin.json'}: skills must be a non-empty list")
+    else:
+        listed: set[Path] = set()
+        for relative in skills:
+            skill_file = root / relative / "SKILL.md"
+            if not skill_file.is_file():
+                errors.append(f"{plugin_dir / 'plugin.json'}: skill path has no SKILL.md: {relative}")
+            else:
+                listed.add(skill_file.parent.resolve())
+        discovered = {path.resolve() for path in find_skills(root)}
+        for missing in sorted(discovered - listed):
+            errors.append(
+                f"{plugin_dir / 'plugin.json'}: skill not listed in plugin: {missing.relative_to(root.resolve())}"
+            )
+
+    plugins = marketplace.get("plugins")
+    if not isinstance(plugins, list) or not plugins:
+        errors.append(f"{plugin_dir / 'marketplace.json'}: plugins must be a non-empty list")
+        return
+    for entry in plugins:
+        if entry.get("name") != plugin.get("name"):
+            errors.append(
+                f"{plugin_dir / 'marketplace.json'}: plugin name '{entry.get('name')}' "
+                f"does not match plugin.json"
+            )
+        source = entry.get("source")
+        if source != "./" and not (root / str(source) / ".claude-plugin" / "plugin.json").is_file():
+            errors.append(f"{plugin_dir / 'marketplace.json'}: unreachable plugin source: {source}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", help="repository root (default: inferred from this script)")
     args = parser.parse_args(argv)
 
-    root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parents[3]
+    root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parents[1]
     errors: list[str] = []
 
     skills = find_skills(root)
-    if len(skills) != 1:
-        found = ", ".join(str(path.relative_to(root)) for path in skills) or "none"
-        errors.append(f"expected exactly one SKILL.md, found {len(skills)}: {found}")
+    if not skills:
+        errors.append(f"{root / 'skills'}: no SKILL.md found under skills/")
 
-    skill_dir = root / "skills" / SKILL_NAME
-    if not skill_dir.is_dir():
-        errors.append(f"{skill_dir}: missing skill directory")
-    else:
-        check_frontmatter(skill_dir / "SKILL.md", SKILL_NAME, errors)
+    seen_names: set[str] = set()
+    for skill_dir in skills:
+        check_frontmatter(skill_dir / "SKILL.md", skill_dir.name, errors)
+        text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+        match = FRONTMATTER_RE.match(text)
+        if match:
+            for line in match.group(1).splitlines():
+                if line.startswith("name:"):
+                    name = line.split(":", 1)[1].strip().strip('"').strip("'")
+                    if name in seen_names:
+                        errors.append(f"{skill_dir / 'SKILL.md'}: duplicate skill name: {name}")
+                    seen_names.add(name)
         check_manifest(skill_dir, errors)
         check_text(skill_dir, errors)
-        check_executables(root, skill_dir, errors)
+        check_executables(skill_dir, errors)
 
     check_stray_lockfiles(root, errors)
+    check_plugin_manifests(root, errors)
 
     if errors:
         for error in errors:
@@ -200,7 +270,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"publish check failed: {len(errors)} issue(s)", file=sys.stderr)
         return 1
 
-    print(f"publish check passed: {SKILL_NAME}")
+    names = ", ".join(sorted(path.name for path in skills))
+    print(f"publish check passed: {len(skills)} skill(s): {names}")
     return 0
 
 

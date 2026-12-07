@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parent.parent / "skills" / "minority-harness-engineering"
+SKILL = Path(__file__).resolve().parent.parent
 
 
 class ManifestTest(unittest.TestCase):
